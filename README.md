@@ -15,8 +15,7 @@ brew install --cask adaouat/tap/hermes
 ```
 
 The simplest choice for the Alfred workflow: `hermes install` records the stable
-`$(brew --prefix)/bin/hermes`, which survives `brew upgrade`, and the cask clears the
-Gatekeeper quarantine flag for you.
+`$(brew --prefix)/bin/hermes`, which survives `brew upgrade`.
 
 ### `go install`
 
@@ -59,11 +58,10 @@ hermes --version
 Move the binary to its permanent location *before* running `hermes install`. The workflow
 records the path hermes runs from, so installing from `~/Downloads` ties it to that file.
 
-> **macOS / Gatekeeper:** the binary isn't codesigned yet (`docs/adr/0001-go-rewrite-on-forge.md`
-> A6). If it's blocked after download, clear the quarantine flag:
-> ```bash
-> xattr -d com.apple.quarantine hermes
-> ```
+> **macOS / Gatekeeper:** the binaries are signed with a Developer ID certificate and
+> notarized by Apple, so Gatekeeper lets them run. On the first run of a browser download,
+> macOS checks the notarization online. Check a download with
+> `spctl --assess --type execute -vv hermes` (expect `source=Notarized Developer ID`).
 
 hermes prints a one-line upgrade hint when a newer release exists (skipped for JSON-output
 commands, so it never lands in a launcher's parsed output); re-run your install method

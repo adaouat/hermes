@@ -717,6 +717,15 @@ to remote" rule).
   broke on paths with spaces. The value is now shell-quoted and XML-escaped only when
   needed, so plain paths render exactly as before. The template file itself is unchanged.
 
+### Signing & notarization (forge M26, [forge ADR-0019](https://github.com/adaouat/forge/blob/main/docs/adr/0019-release-build-signs-and-notarizes-macos.md))
+
+- [ ] Developer ID-sign and notarize the darwin binaries (closes Q-A6). forge v0.20.4; the five
+  `MACOS_*` organization secrets passed to `release-build`; `notarize.macos` in
+  `.goreleaser.yml`; the cask quarantine hook and the README `xattr` workaround dropped. hermes
+  is the family's pilot. **Done when** the next release passes and a browser-downloaded binary
+  reports `source=Notarized Developer ID` under `spctl --assess --type execute -vv`, and a
+  fresh `brew install --cask adaouat/tap/hermes` runs `hermes --version` with no prompt.
+
 ---
 
 ## 4. Effort Summary
@@ -797,7 +806,7 @@ Post-3.0 (separate effort, not in this roadmap): publishing the Raycast TS exten
 
 | Risk                                                                                       | Mitigation                                                                                      |
 |--------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| Gatekeeper blocks the unsigned binary on first launch.                                     | Codesign + notarize in goreleaser (Q-A6). Failing that, document `xattr -d com.apple.quarantine`. |
+| Gatekeeper blocks the unsigned binary on first launch.                                     | Codesign + notarize in goreleaser (Q-A6), done through forge ADR-0019.                           |
 | Brew/mise install path moves between machines, breaking `info.plist`'s embedded path.      | `install` records the resolved path; `install --verify` reports drift; `Hinter` nudges re-run. |
 | Forge breaks its public API mid-rewrite.                                                   | Pin `forge v0.17.x` in `go.mod`; only consume the surface frozen in forge ADR-0007.              |
 | Alfred 6.x changes `prefs.json` shape.                                                     | Wrap parse in a typed struct; surface `exitcode.Config` with a hint to file an issue.          |

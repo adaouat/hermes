@@ -56,7 +56,9 @@ answers.
   page.
 - **A6 — Codesigning/notarization.** Deferred for 3.0. The binary ships unsigned; README
   documents the `xattr -d com.apple.quarantine` workaround for Gatekeeper. Revisit before any
-  release intended for wider distribution.
+  release intended for wider distribution. *Superseded 2026-12-08: the darwin binaries are
+  Developer ID-signed and notarized by forge's `release-build` (forge ADR-0019), and the
+  cask's quarantine-strip hook and the README workaround are gone.*
 
 ## Consequences
 
