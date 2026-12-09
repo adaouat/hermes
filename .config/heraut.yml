@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/adaouat/heraut/v0.80.0/schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/adaouat/heraut/v1.2.0/schema.json
 
 version: "1"
 versioning:
@@ -15,7 +15,6 @@ forges:
   - name: GitHub
     platform: github
     repository: adaouat/hermes
-    token_env: GH_TOKEN
 
 release:
   notes: {}

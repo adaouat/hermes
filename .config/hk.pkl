@@ -1,5 +1,6 @@
-amends "package://github.com/jdx/hk/releases/download/v1.46.0/hk@1.46.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v1.46.0/hk@1.46.0#/Builtins.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
+
+import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
 
 exclude = List(".idea/**")
 
@@ -7,11 +8,16 @@ exclude = List(".idea/**")
 local codeLinters = new Mapping<String, Step> {
   ["mise"] = Builtins.mise
   ["tombi_format"] = Builtins.tombi_format
-  ["pkl"] = Builtins.pkl
-  ["pkl_format"] = Builtins.pkl_format
+  ["hk"] {
+    glob = ".config/hk.pkl"
+    check = new CommandSpec {
+      command = "hk validate"
+      effect = "read"
+    }
+  }
   ["go_fmt"] = Builtins.go_fmt
   ["golangci_lint"] = Builtins.golangci_lint
-  ["actionlint"] = Builtins.actionlint
+  ["jactionlint"] = Builtins.jactionlint
   ["gomod_tidy"] = Builtins.gomod_tidy
   // hack to pass configuration to yamlfmt/typos
   // it's duplicated from Builtins
@@ -30,6 +36,13 @@ local codeLinters = new Mapping<String, Step> {
       exit 1
       """
     fix = "typos --config .config/typos/config.toml --force-exclude --write-changes {{ files }}"
+  }
+  ["heraut_check_config"] {
+    glob = ".config/heraut.yml"
+    check = new CommandSpec {
+      command = "heraut check config"
+      effect = "read"
+    }
   }
 }
 
@@ -50,15 +63,15 @@ hooks {
     fix = false
     steps {
       // your commit message should follow conventional commit
-      ["cocogitto"] {
-        check = "cog --config .config/cocogitto/config.toml verify --file {{ commit_msg_file }}"
+      ["heraut_commit_verify"] {
+        check = "heraut commit verify --file {{ commit_msg_file }}"
       }
     }
   }
 
   // Pre‑commit runs all code linters.
   ["pre-commit"] {
-    fix = false
+    fix = true
     stash = "git" // stash unstaged changes while fixing
     steps = codeLinters
   }
